@@ -1002,7 +1002,7 @@
       if (!out) { if (state) { toast('Can’t find the P-6. Check the cable and that it’s turned on.', { kind: 'bad' }); return; } greet('choose', null, h('div', { class: 'ports' }, outs.map((o) => h('button', { type: 'button', class: 'bb', onclick: () => connect(o) }, icon('plug'), o.name)))); return; }
       const inn = ins.find((i) => i.name === out.name) || ins.find(isP6); if (!inn) { tell('The P-6 only shows up halfway. Unplug the USB cable, plug it back in and try again.'); return; }
       try { await out.open(); await inn.open(); } catch (e) { tell('Another program is using the P-6. Close it and try again.'); return; }
-      port = out; input = inn; const l = link = new U.Link((m) => out.send(m)); l.news = news; l.loud = loudNews; levels = null; live.seen.delete(Params.EFFECTS); inn.onmidimessage = (e) => l.receive(e.data, e.timeStamp || performance.now()); misses = 0; if (!state) greet('read');
+      port = out; input = inn; const l = link = new U.Link((m) => out.send(m), { careful: /Mac/.test(navigator.platform) }); l.news = news; l.loud = loudNews; levels = null; live.seen.delete(Params.EFFECTS); inn.onmidimessage = (e) => l.receive(e.data, e.timeStamp || performance.now()); misses = 0; if (!state) greet('read');
     } finally { connecting = false; if (state && !link) renderIsland(); }
     while (busy || looking) await sleep(20); await refresh(true); clearInterval(timer); if (link) timer = setInterval(() => { if (!document.hidden && document.body.dataset.screen === 'app') refresh(false); }, 1500);
   }

@@ -53,7 +53,9 @@
   const dv = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
   class Link {
+
     constructor(send, opt = {}) {
+      this.careful = !!opt.careful;
       this.send = send; this.wait = opt.wait || 1500; this.tries = opt.tries || 3;
       this.limits = LIMITS[1]; this.seq = 0; this.pending = new Map(); this.retries = 0; this.closed = false; this.asked = 0;
     }
@@ -98,7 +100,7 @@
       const v = dv((await this.part(INFO, 0, 48)).slice()), w = (i) => v.getUint32(i * 4, true);
       if (w(0) !== 0x53553650) throw new Error('The device that answers isn’t the P-6');
       if (v.getUint8(4) !== PROTOCOL) throw Object.assign(new Error('This app requires Expanded 1.0. Use the app supplied with your firmware.'), { version: true });
-      this.limits = LIMITS[PROTOCOL];
+      this.limits = LIMITS[this.careful ? 1 : PROTOCOL];
       this.protocol = PROTOCOL; return { protocol: PROTOCOL, full: true, hear: true, edit: true, push: true, effort: true, tone: true, levels: true, volume: true, lfo: true, tidy: v.getUint8(5), percent: v.getUint8(6), pool: w(2), stopped: w(3) !== 0, pad: w(4) === NONE ? null : w(4), catalog: w(5), phrases: w(6), pads: w(7), lost: w(8), saving: w(10) !== NONE, waits: w(11) };
     }
     async zone(zone, progress = () => {}, pad = 0, lanes = WINDOW) {
@@ -155,6 +157,15 @@
       return { ok: true, sent, got: sent, speed: total / (now() - t) * 1000 };
     }
 
+    slow() { this.careful = true; this.limits = LIMITS[1]; }
+
+    async prove() {
+      for (;;) {
+        await this.info(); if ((await this.upload(8192, this.limits.data)).ok) return;
+        if (this.careful) throw failure(DAMAGED); this.slow();
+      }
+    }
+
     async job(cmd, buffer, a = 0, n = 0, crc = 0, wait = 15000) {
       const d = new Uint8Array(16), v = dv(d); v.setUint32(0, buffer, true); v.setUint32(4, a, true); v.setUint32(8, n, true); v.setUint32(12, crc, true);
       const r = await this.once(cmd, d, (x) => x.length === 4 && x[1] === buffer, wait);
@@ -162,8 +173,9 @@
     }
 
     async deliver(cmd, buffer, a, bytes) {
-      const crc = P6.crc32(bytes), { data, group, message: max } = this.limits;
+      const crc = P6.crc32(bytes);
       for (let k = 1; ; k += 1) {
+        const { data, group, message: max } = this.limits;
         if (this.closed) throw new Error('The P-6 was disconnected');
         for (let i = 0; i < bytes.length;) {
           const out = [];
@@ -172,7 +184,7 @@
         }
         try { return await this.job(cmd, buffer, a, bytes.length, crc); } catch (e) {
           if (this.closed || k >= 3 || (e.code && e.code !== DAMAGED)) throw e;
-          this.retries += 1;
+          this.retries += 1; if (k === 2 && e.code === DAMAGED) this.slow();
         }
       }
     }
@@ -209,6 +221,7 @@
     }
 
     async format() {
+      await this.prove();
       await this.clear(Array.from({ length: P6.PADS }, (_, i) => i));
       try { await this.list(NEW_POOL, ['KITS'], []); } catch (e) { if (e.code !== CHANGED || (await this.info()).pool !== 1) throw e; }
       await this.end();
