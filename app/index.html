@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expanded</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css"></head>
+<body data-screen="hello" data-mode="samples" data-page="samples">
+
+<main id="hello">
+  <div class="mast"><span class="logo">Expanded</span><span class="connection"><i></i><span id="connection-text">Not connected</span></span><button type="button" class="theme-switch" role="switch" aria-label="Dark theme" aria-checked="true"></button><button class="help bb nb" type="button">Help</button></div>
+  <div class="intro"><h1 id="hello-title">Connect your P-6</h1><p id="hello-text" role="status"></p><div id="hello-act"></div></div>
+  <footer><span id="privacy">Your files stay on this computer</span><span id="browsers">Requires Chrome or Edge</span></footer>
+</main>
+
+<div id="app">
+  <header>
+    <span class="logo">Expanded</span>
+    <nav id="mode" aria-label="Screens"></nav>
+    <span id="zoom" class="zo" hidden></span>
+    <span class="gap"></span>
+    <span id="space" class="inf"></span>
+    <button type="button" id="effort" class="inf effort" aria-controls="effort-panel" aria-expanded="false" hidden></button>
+    <button type="button" id="status" class="status" aria-haspopup="menu"><i></i><span></span></button>
+    <button type="button" class="theme-switch" role="switch" aria-label="Dark theme" aria-checked="true"></button>
+    <button type="button" id="undo" class="rb" aria-label="Undo" title="Undo · Ctrl Z"></button><button type="button" id="redo" class="rb" aria-label="Redo" title="Redo · Ctrl Y"></button><button type="button" class="rb help" aria-label="Help" title="Help"></button>
+    <span id="keep"></span>
+  </header>
+  <nav id="rib" class="rib" aria-label="All 48 pads"></nav>
+
+  <main id="samples" aria-label="Samples">
+    <nav class="fl" aria-label="Folders"><div id="folders"></div><button type="button" id="new-folder">New folder</button><div id="memory"></div></nav>
+    <section id="list-area" aria-label="Sample list">
+      <div class="se"><div id="search"><input id="q" type="text" role="searchbox" placeholder="Search samples" aria-label="Search samples" autocomplete="off" spellcheck="false"><button type="button" id="q-clear" class="rb" aria-label="Clear the search" hidden></button></div>
+        <div id="filters" class="tx" role="group" aria-label="Sample filters"></div>
+        <button type="button" id="listen" class="rb" aria-label="Play on select" aria-pressed="true"></button><button type="button" id="add-dir" class="rb" aria-label="Import folder" title="Import folder"></button><button type="button" id="add" class="bb k1"></button></div>
+      <div id="pick-target" hidden></div>
+      <div id="title"></div>
+      <div id="list" role="grid" aria-multiselectable="true" aria-label="Samples" tabindex="0"></div>
+      <div id="line" hidden></div>
+      <div id="selection"></div>
+    </section>
+    <section class="rt" aria-label="Selected sample">
+      <div id="editor" data-bank="x"><div id="info"></div><div id="stage"></div><div id="facts"></div><div id="quality"></div><div id="assignment"></div></div>
+    </section>
+  </main>
+  <main id="pad-view" aria-label="Pad settings" hidden></main>
+  <main id="mixer" aria-label="48-pad mixer" hidden></main>
+
+  <section id="island" aria-label="Unsaved changes" hidden></section>
+  <div id="drop-hint" hidden></div>
+  <div id="dock"><div id="toasts" aria-live="polite"></div></div>
+</div>
+
+<input id="files" type="file" multiple accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a" hidden><input id="dir" type="file" webkitdirectory hidden><input id="zip" type="file" accept=".zip" hidden>
+<script src="core.js"></script><script src="backup.js"></script><script src="usb.js"></script><script src="files.js"></script><script src="draft.js"></script><script src="sync.js"></script><script src="sounds.js"></script><script src="params.js"></script><script src="live.js"></script><script src="heads.js"></script><script src="level.js"></script><script src="effort.js"></script><script src="ui.js"></script><script src="meter.js"></script><script src="editor.js"></script><script src="pad.js"></script><script src="effects.js"></script><script src="mixer.js"></script><script src="preview.js"></script><script src="app.js"></script>
+</body></html>
