@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expanded · Install</title>
+<meta name="description" content="Modified firmware for the Roland P-6: sample pool, LazyChop, 128 steps, overdrive and DJ-style EQ per pad.">
+<link rel="icon" href="app/mark.svg">
+<style>
+:root{--ink:#f1f2f4;--soft:#a9adb8;--line:#363942;--paper:#17181c;--card:#1f2126;--sun:#ffca38;--bad:#ff8f86;--good:#6fd69a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:28px}header img{width:44px;height:44px}header b{font-size:20px}header nav{margin-left:auto;display:flex;gap:18px}
+h1{font-size:34px;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}h2{font-size:21px;margin:0 0 8px}p{margin:0 0 12px}.soft{color:var(--soft)}a{color:inherit}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:18px 0}
+.warn{border-color:var(--sun);border-width:2px}ol,ul{margin:0;padding-left:22px}li{margin:7px 0}
+kbd{font:600 14px/1 "Segoe UI",system-ui,sans-serif;border:1px solid #555a66;border-bottom-width:2px;border-radius:5px;padding:2px 6px;white-space:nowrap}
+code{font:600 15px Consolas,monospace}
+.drop{display:block;border:2px dashed #555a66;border-radius:8px;padding:24px;text-align:center;cursor:pointer}.drop:hover,.drop.over,.drop:focus-within{border-color:var(--sun)}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.button{display:inline-block;background:var(--sun);color:#17181c;font:600 17px "Segoe UI",system-ui,sans-serif;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;text-decoration:none}.button[disabled]{opacity:.35;cursor:default}
+#say{min-height:1.55em;margin:14px 0 6px;font-weight:600}#say.bad{color:var(--bad)}#say.good{color:var(--good)}.after{margin:12px 0 0}
+</style></head>
+<body><main>
+<header><img src="app/mark.svg" alt=""><b>Expanded</b><nav><a href="app/index.html">Web app</a><a href="#back">Going back</a></nav></header>
+<h1>Install Expanded <span class="v"></span> <small>Test release</small></h1>
+<p>A modified firmware for the Roland P-6. This page builds it in your browser from the official update, which you download yourself. Your file is not uploaded anywhere.</p>
+<p class="soft">Unofficial, not affiliated with Roland. This page contains no Roland firmware and no encryption keys.</p>
+
+<p><a href="app/index.html#demo">Try the app without a P-6</a></p>
+<section class="warn"><h2>Before you start</h2><ul>
+<li>This build still needs hardware testing, especially GRANULAR. Review the license on the Roland download page before proceeding.</li>
+<li><b>You install this at your own risk.</b> A failed or interrupted update can leave the P-6 unusable.</li>
+<li><b>Make the full backup first,</b> with the original firmware. It’s the only way to get your samples back if you return to it.</li>
+<li><b>Setting up the pool deletes all samples</b> and clears the 48 pads. Your patterns stay.</li></ul></section>
+
+<section><h2>1. Make the full backup</h2><p>It has three parts. Repeat these steps with pads 1, 2 and 3:</p><ol>
+<li>With the P-6 off and connected over USB, hold <kbd>▶</kbd> + <kbd>●</kbd> + the pad and turn it on.</li>
+<li>Wait until a drive named P-6 appears. It can take a few minutes.</li>
+<li>Copy the files in the <code>BACKUP_BIN</code> folder to your computer. If you see <code>RESTORE_BIN</code> instead, copy nothing: eject the drive, turn off and try again.</li>
+<li>Eject the drive and turn off the P-6.</li></ol>
+<p class="after">You should end up with 11 files: <code>P6_PATTERN</code>, <code>P6_PHRASE</code>, <code>P6_PAD</code> and <code>P6_BANK_A</code> to <code>P6_BANK_H</code>.</p></section>
+
+<section><h2>2. Build the file</h2><p>Download <a href="https://www.roland.com/us/support/by_product/p-6/updates_drivers/e0aacf20-0561-4f1e-8d88-1e6b8a979ac8/" target="_blank" rel="noopener">Roland’s 1.02 update</a> and choose it here. Either the ZIP or the <code>P6_UPD.BIN</code> inside it works.</p>
+<label class="drop" id="drop"><input type="file" id="file" accept=".bin,.zip">Choose the file or drop it here</label>
+<p id="say" role="status"></p><button class="button" id="save" disabled>Save P6_UPD.BIN</button></section>
+
+<section><h2>3. Install it</h2><ol>
+<li>Turn off the P-6 and connect it with a USB data cable.</li>
+<li>Hold <kbd>SHIFT</kbd> and turn it on. A drive named P-6 appears.</li>
+<li>Copy only the new file to it, named exactly <code>P6_UPD.BIN</code>. If your browser called it <code>P6_UPD (1).BIN</code>, rename it.</li>
+<li>Eject the drive, press <kbd>SHIFT</kbd> and wait for <code>OK</code>. <b>Don’t turn it off or unplug it before that.</b></li>
+<li>Turn it off, then hold <kbd>PATTERN</kbd> while turning it on. It should show <code>E1.00</code>. If it shows 1.02, you copied the original file.</li>
+<li>Turn it off and on normally. The first start takes a few seconds longer because your patterns are converted to the 128-step format. Don’t turn it off.</li></ol></section>
+
+<section><h2>4. Set up the pool</h2><p>With the P-6 on and connected over USB, open the web app in Chrome or Edge, connect and press <b>Set up the pool</b>. From then on you can load samples.</p><a class="button" href="app/index.html">Open the web app</a></section>
+
+<section id="back"><h2>Going back to Roland’s firmware</h2><ol>
+<li>Install the original <code>P6_UPD.BIN</code> as in step 3.</li>
+<li>Hold <kbd>▶</kbd> + <kbd>●</kbd> while turning on the P-6, without any pad. The <code>RESTORE_BIN</code> folder appears.</li>
+<li>Copy the files from part 1 of your backup into it, eject the drive, press <kbd>KYBD</kbd> and wait for <code>donE</code>. Turn it off.</li>
+<li>Do the same with parts 2 and 3.</li></ol>
+<p class="after">Don’t skip the restore: Roland’s firmware doesn’t understand the pool.</p></section>
+</main>
+<script src="patch.js"></script><script src="installer.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), say = (t, kind = '') => { $('say').textContent = t; $('say').className = kind; }; let made = null, selection = 0;
+for (const e of document.querySelectorAll('.v')) e.textContent = PATCH.version;
+async function take(file) {
+  if (!file) return; const id = ++selection; made = null; $('save').disabled = true; say('Checking the file…');
+  try { const result = await Installer.create(new Uint8Array(await file.arrayBuffer()), PATCH); if (id !== selection) return; made = result; $('save').disabled = false; say(`Done: ${PATCH.version} built and checked.`, 'good'); } catch (e) { if (id === selection) say(e.message, 'bad'); }
+}
+$('file').onchange = (e) => { take(e.target.files[0]); e.target.value = ''; };
+for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.toggle('over', t === 'dragover'); if (t === 'drop') take(e.dataTransfer.files[0]); });
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([made], { type: 'application/octet-stream' })); a.download = 'P6_UPD.BIN'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+</script></body></html>
