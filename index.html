@@ -18,16 +18,18 @@ code{font:600 15px Consolas,monospace}
 </style></head>
 <body><main>
 <header><img src="app/mark.svg" alt=""><b>Expanded</b><nav><a href="app/index.html">Web app</a><a href="#back">Going back</a></nav></header>
-<h1>Install Expanded <span class="v"></span> <small>Test release</small></h1>
+<h1>Install Expanded <span class="v"></span></h1>
 <p>A modified firmware for the Roland P-6. This page builds it in your browser from the official update, which you download yourself. Your file is not uploaded anywhere.</p>
 <p class="soft">Unofficial, not affiliated with Roland. This page contains no Roland firmware and no encryption keys.</p>
 
 <p><a href="app/index.html#demo">Try the app without a P-6</a></p>
 <section class="warn"><h2>Before you start</h2><ul>
-<li>This build still needs hardware testing, especially GRANULAR. Review the license on the Roland download page before proceeding.</li>
+<li>This version has been tested on one P-6, but not every function has been checked there. Review the license on the Roland download page before proceeding.</li>
 <li><b>You install this at your own risk.</b> A failed or interrupted update can leave the P-6 unusable.</li>
 <li><b>Make the full backup first,</b> with the original firmware. It’s the only way to get your samples back if you return to it.</li>
 <li><b>Setting up the pool deletes all samples</b> and clears the 48 pads. Your patterns stay.</li></ul></section>
+
+<section><h2>Already on Expanded 1.0?</h2><p><b>Save any pattern or pad you’ve changed first</b>: unsaved changes are lost when you turn the P-6 off. Then make a backup with the web app and do only steps 2 and 3. Your saved samples, pads, chops and patterns stay. Use Roland’s original file in step 2, and <b>don’t set up the pool again</b>: it would erase your samples.</p></section>
 
 <section><h2>1. Make the full backup</h2><p>It has three parts. Repeat these steps with pads 1, 2 and 3:</p><ol>
 <li>With the P-6 off and connected over USB, hold <kbd>▶</kbd> + <kbd>●</kbd> + the pad and turn it on.</li>
@@ -45,10 +47,10 @@ code{font:600 15px Consolas,monospace}
 <li>Hold <kbd>SHIFT</kbd> and turn it on. A drive named P-6 appears.</li>
 <li>Copy only the new file to it, named exactly <code>P6_UPD.BIN</code>. If your browser called it <code>P6_UPD (1).BIN</code>, rename it.</li>
 <li>Eject the drive, press <kbd>SHIFT</kbd> and wait for <code>OK</code>. <b>Don’t turn it off or unplug it before that.</b></li>
-<li>Turn it off, then hold <kbd>PATTERN</kbd> while turning it on. It should show <code>E1.00</code>. If it shows 1.02, you copied the original file.</li>
-<li>Turn it off and on normally. The first start takes a few seconds longer because your patterns are converted to the 128-step format. Don’t turn it off.</li></ol></section>
+<li>Turn it off, then hold <kbd>PATTERN</kbd> while turning it on. It should show <code>E1.10</code>. If it shows 1.02, you copied the original file.</li>
+<li>Turn it off and on normally. Coming from Roland’s firmware, the first start takes a few seconds longer because your patterns are converted to the 128-step format. Don’t turn it off.</li></ol></section>
 
-<section><h2>4. Set up the pool</h2><p>With the P-6 on and connected over USB, open the web app in Chrome or Edge, connect and press <b>Set up the pool</b>. From then on you can load samples.</p><a class="button" href="app/index.html">Open the web app</a></section>
+<section><h2>4. Set up the pool</h2><p>With the P-6 on and connected over USB, open the web app in Chrome or Edge, connect and press <b>Set up the pool</b>. Skip this if you are upgrading from Expanded 1.0. From then on you can load samples.</p><a class="button" href="app/index.html">Open the web app</a></section>
 
 <section id="back"><h2>Going back to Roland’s firmware</h2><ol>
 <li>Install the original <code>P6_UPD.BIN</code> as in step 3.</li>

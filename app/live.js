@@ -16,7 +16,7 @@
   }
   class Live {
 
-    constructor(o) { this.o = o; this.pad = null; this.rec = null; this.img = null; this.frames = 0; this.queue = new Map(); this.sent = 0; this.running = null; this.era = 0; this.cache = new Map(); this.seen = new Map(); this.whole = false; this.stale = false; this.asked = -1e9; }
+    constructor(o) { this.o = o; this.pad = null; this.rec = null; this.img = null; this.frames = 0; this.queue = new Map(); this.sent = 0; this.running = null; this.era = 0; this.cache = new Map(); this.seen = new Map(); this.whole = false; this.stale = false; this.asked = -1e9; this.told = 0; }
     get gran() { return this.pad === GRAN; }
     get table() { return P.table(this.pad); }
     get mode() { return this.gran || !this.img ? 0 : this.img[C.MODE] === 1 ? 2 : this.rec[54] > 1 ? 1 : 0; }
@@ -37,9 +37,10 @@
     stow() { if (this.pad !== null && this.rec) this.cache.set(this.pad, { rec: this.rec, img: this.img, whole: this.whole }); }
     forget(pads = null) { if (pads) pads.forEach((p) => this.cache.delete(p)); else this.cache.clear(); }
 
-    async read(full = true) {
-      const link = this.o.link(), { era, pad, sent } = this; if (!link || pad === null) return false; const all = pad !== GRAN && (full || !this.whole || this.mode === 2); this.asked = performance.now();
+    async read(full = true, again = 0) {
+      const link = this.o.link(), { era, pad, sent, told } = this; if (!link || pad === null) return false; const all = pad !== GRAN && (full || !this.whole || this.mode === 2); this.asked = performance.now();
       const [rec, img] = await Promise.all([link.record(pad), all ? link.chops(pad) : null]); if (era !== this.era) return false; if (sent !== this.sent) { if (!this.whole && pad !== GRAN) this.settled().then(() => era === this.era && !this.whole && this.read()).catch(() => {}); return false; }
+      if (told !== this.told) { if (again < 3) return this.read(full, again + 1); this.stale = true; this.resync(); }
       if (!all && pad !== GRAN && rec[54] === C.MAX) return this.read(); this.asked = performance.now(); const changed = !this.rec || !same(rec, this.rec) || (img && !same(img, this.img)); this.rec = rec.slice(); if (img) this.img = img.slice(); this.whole = pad === GRAN || all || this.whole; if (changed) this.o.change('all'); return true;
     }
 
@@ -93,6 +94,7 @@
 
     feed(r) {
       if (r.pad !== this.pad && this.waits(r.pad)) return;
+      if (r.pad === this.pad) this.told += 1;
       if (r.pad !== this.pad || !this.rec) { const c = this.cache.get(r.pad); if (c) merge(c, r); else if (r.pad === GRAN || r.rec[54] !== C.MAX) this.cache.set(r.pad, { rec: r.rec.slice(), img: r.pad === GRAN ? null : blank(r.norm), whole: r.pad === GRAN }); if (r.pad === this.pad && !this.rec && this.cache.has(r.pad)) { Object.assign(this, this.cache.get(r.pad)); this.o.change('all'); } return; }
       if (!this.idle) { this.stale = true; return; }
       if (performance.now() - this.asked < 40) { this.stale = true; this.resync(); }
@@ -101,8 +103,8 @@
     resync() { clearTimeout(this.later); this.later = setTimeout(() => { if (!this.idle) return; if (this.stale && this.o.resync) { this.stale = false; this.o.resync(); } }, 80); }
 
     async poll() {
-      const link = this.o.link(), { era, pad, sent } = this; if (!link || pad === null || !this.idle) return; if (!this.rec) { await this.read(); return; }
-      const [rec, look] = await Promise.all([link.record(pad), pad === GRAN ? null : link.glance(pad)]); if (era !== this.era || sent !== this.sent || !this.idle) return;
+      const link = this.o.link(), { era, pad, sent, told } = this; if (!link || pad === null || !this.idle) return; if (!this.rec) { await this.read(); return; }
+      const [rec, look] = await Promise.all([link.record(pad), pad === GRAN ? null : link.glance(pad)]); if (era !== this.era || sent !== this.sent || told !== this.told || !this.idle) return;
       if (look && (look.mode !== this.img[C.MODE] || (look.mode === 1 && look.sel !== this.img[C.SEL]) || !same(look.used, this.img.subarray(C.USED, C.USED + C.MAX)))) { await this.read(); return; }
       if (!same(rec, this.rec)) { const count = !this.gran && rec[54] !== this.rec[54]; this.rec = rec.slice(); this.o.change(count ? 'all' : 'values'); }
     }

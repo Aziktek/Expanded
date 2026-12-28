@@ -99,11 +99,11 @@
     async info() {
       const v = dv((await this.part(INFO, 0, 48)).slice()), w = (i) => v.getUint32(i * 4, true);
       if (w(0) !== 0x53553650) throw new Error('The device that answers isn’t the P-6');
-      if (v.getUint8(4) !== PROTOCOL) throw Object.assign(new Error('This app requires Expanded 1.0. Use the app supplied with your firmware.'), { version: true });
-      this.limits = LIMITS[this.careful ? 1 : PROTOCOL];
+      if (v.getUint8(4) !== PROTOCOL) throw Object.assign(new Error('This app works with Expanded 1.0 and 1.1. Use the app supplied with your firmware.'), { version: true });
+      this.limits = LIMITS[this.careful ? 1 : PROTOCOL]; this.window = w(3) ? WINDOW : 1;
       this.protocol = PROTOCOL; return { protocol: PROTOCOL, full: true, hear: true, edit: true, push: true, effort: true, tone: true, levels: true, volume: true, lfo: true, tidy: v.getUint8(5), percent: v.getUint8(6), pool: w(2), stopped: w(3) !== 0, pad: w(4) === NONE ? null : w(4), catalog: w(5), phrases: w(6), pads: w(7), lost: w(8), saving: w(10) !== NONE, waits: w(11) };
     }
-    async zone(zone, progress = () => {}, pad = 0, lanes = WINDOW) {
+    async zone(zone, progress = () => {}, pad = 0, lanes = this.window || 1) {
       const size = SIZE[zone], out = new Uint8Array(size); let next = 0, got = 0, error = null;
       const worker = async () => {
         while (next < size && !error) {

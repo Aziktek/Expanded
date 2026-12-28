@@ -1,10 +1,10 @@
-# Expanded 1.0 · Test release
+# Expanded 1.1
 
 Modified firmware for the **Roland AIRA Compact P-6**.
 
 [Open the web app](https://aziktek.github.io/Expanded/app/) · [Try the demo](https://aziktek.github.io/Expanded/app/#demo) · [Open the installer](https://aziktek.github.io/Expanded/)
 
-Expanded lets all 48 pads share one sample library. Load a long break once, assign it to two pads, slice it differently on each and sequence the result over 128 steps. Each pad gets its own LFO, overdrive and three-band EQ. GRANULAR gets its own set too.
+Expanded lets all 48 pads share one sample library. Load a long break once, assign it to two pads, slice it differently on each and sequence the result over 128 steps. Each pad gets its own LFO, overdrive and three-band EQ, and every pattern can keep its own pad settings. GRANULAR gets its own set too.
 
 **Try it first.** On the Expanded website, select **Try the app without a P-6**. Explore the editors with six synthesized sounds in Chrome or Edge. Demo changes disappear when you leave.
 
@@ -14,9 +14,41 @@ Expanded lets all 48 pads share one sample library. Load a long break once, assi
 
 > [!WARNING]
 > **Unofficial. You install this at your own risk.** A failed or interrupted update can leave your P-6 unusable. Roland did not make this and does not support it.
-> This build needs hardware testing. **Setting up the pool erases every sample and clears all 48 pads.** Read [Installation](#installation) and [Going back](#going-back-to-rolands-firmware) before starting.
+> This version has been tested on one P-6, but not every function has been checked there (see [Known limits](#known-limits)). **Setting up the pool erases every sample and clears all 48 pads.** Read [Installation](#installation) and [Going back](#going-back-to-rolands-firmware) before starting.
 
 The installer runs in your browser and applies a patch to your own copy of Roland's 1.02 update. The download contains neither firmware image nor any encryption keys. Review the [Roland license and update instructions](https://www.roland.com/us/support/by_product/p-6/updates_drivers/e0aacf20-0561-4f1e-8d88-1e6b8a979ac8/) before proceeding.
+
+## What's new in 1.1
+
+Coming from 1.0? See [Upgrading from 1.0](#upgrading-from-10). Your samples, pads, chops and patterns stay.
+
+**Faster**
+
+| | 1.0 | 1.1 | |
+|---|---|---|---|
+| Processor load with nothing playing | 58% | 32% | Measured on a P-6 |
+| Processor load with 16 voices | 65% | 40% | Measured on a P-6 |
+| From hitting a pad to hearing it | 12 ms | 3 ms | Emulated |
+| Start-up with samples and patterns loaded | 7.5 s | 3.7 s | Emulated |
+
+The emulated figures come from running the real firmware on a simulated P-6. Most of the gain comes from removing repeated or unused work in the original firmware. It doesn't add voices: that limit is in the sound chip.
+
+**New**
+
+- [Pad settings per pattern](#pad-settings-per-pattern).
+- [Longer recordings](#recording) on the P-6: 29 s in mono instead of 5.9 s.
+- [Pattern chains](#chain-patterns) of up to 64 patterns.
+- [Play only the page you see](#play-one-page).
+- [Choose the note](#choose-the-note-of-a-step) a step plays.
+
+**Fixed**
+
+- GRANULAR drive, EQ and LFO are now saved with the pattern. In 1.0 they were lost.
+- Restoring a pattern backup (`P6_PATTERN.BIN`) with Expanded installed no longer freezes the P-6.
+- A restore that fails now shows `Err` instead of `donE`.
+- Saving pads twice in a row from the web app no longer leaves the P-6 busy for up to 25 s.
+- The MIDI clock the P-6 sends is steadier while the web app is open.
+- `PErr` stays on the display long enough to read it.
 
 ## Stock vs. Expanded
 
@@ -29,13 +61,18 @@ The installer runs in your browser and applies a patch to your own copy of Rolan
 | **Changing a pad's sample** | Delete it, then record or import again | Browse, listen and assign from a menu |
 | **Recording** | Only onto an empty pad | Record first, then pick any pad or just keep it in the pool |
 | **Loading samples** | Restart in IMPORT mode | Over USB while the P-6 is running |
+| **Longest recording on the P-6** | 5.9 s mono, 3 s stereo (44.1 kHz) | 29 s mono, 17.8 s stereo (44.1 kHz), if the pool has room |
 | **Chops** | 2 to 64 equal parts | Also [LazyChop](#lazychop) |
 | **Settings per chop** | Shared by the whole pad | With LazyChop, each chop has its own pitch, start, end, level, envelopes, filter, pan and sends |
 | **Steps per pattern** | 64 | 128 |
+| **Pad settings** | The same in every pattern | Each pattern keeps its own |
+| **Playing patterns** | One at a time | Also chains of up to 64, or just one page |
+| **Note of a step** | Always the same one | The last one you played on the pad's keyboard |
 | **Overdrive per pad** | – | Yes |
 | **EQ per pad** | – | 3 bands with full kill |
 | **Pad modulation** | Envelopes and sequencer motion | Adds an independent LFO for filter cutoff, pan, volume or pitch |
 | **GRANULAR** | Granular engine with a pad as its source | Adds overdrive, EQ, an LFO with 34 destinations and a dedicated mixer channel in the app |
+| **Pad response** | About 12 ms | About 3 ms (both emulated) |
 | **Computer workflow** | Roland SampleTool and USB file transfer | Live pad, chop, GRANULAR and effects editing, library backups, level meters and load monitoring |
 
 For the original controls and specifications see [Roland's P-6 overview](https://www.roland.com/us/products/p-6/) and [sequencer guide](https://articles.roland.com/getting-to-know-aira-compact-p-6-creative-sampler/).
@@ -53,6 +90,7 @@ For the original controls and specifications see [Roland's P-6 overview](https:/
 - [Recording](#recording)
 - [LazyChop](#lazychop)
 - [128-step patterns](#128-step-patterns)
+- [Working with patterns](#working-with-patterns)
 - [Overdrive and EQ per pad](#overdrive-and-eq-per-pad)
 - [Pad LFO](#pad-lfo)
 - [GRANULAR](#granular)
@@ -97,7 +135,7 @@ Open the menu with **[SHIFT] + [OCT+]**; `PooL` is the first item. **[SHIFT] + [
    - **ENTER** to keep it in the `REC` folder only.
    - **[DELETE] twice** to discard it.
 
-The longest recording you can make on the P-6 is the same as on stock. Longer samples are loaded over USB.
+**Length at 44.1 kHz:** up to 29 s in mono and 17.8 s in stereo. If the pool has less room than that, you can record whatever fits. Samples loaded over USB can be a little longer (35 s in mono).
 
 ## LazyChop
 
@@ -133,6 +171,38 @@ Chops belong to the pad, so two pads can cut the same sample differently. Poly, 
 
 Copy, paste, step insert and motion work along the whole length.
 
+## Working with patterns
+
+### Pad settings per pattern
+
+**Stock:** the 48 pads sound the same in every pattern.
+**Expanded:** what you change in a pattern stays in that pattern. There's nothing to turn on.
+
+- They are saved with the pattern. **WRITE → PAd**, or Save in the web app, also saves them, but only in the current pattern.
+- Patterns you already had start with the settings the pads had when you installed 1.1.
+- An empty pattern starts with whatever the pads have at that moment.
+- Copying a pattern copies its settings.
+- Each pad's sample is the same in every pattern. If you change it, the other patterns keep their settings except start, end and loop, which go back to the whole sample.
+- **LazyChop cuts and their settings belong to the pad, not the pattern.** On those pads only overdrive, EQ and LFO change with the pattern.
+- Notes already playing when you change pattern finish with the settings they had.
+
+### Chain patterns
+
+1. Press **[PATTERN]**, then **[●]**. The display shows `CHn` and the button stays lit.
+2. Press the patterns in order. You can repeat them and change bank as usual (**[PATTERN]** + step 1 to 4). The display shows the place in the chain and the pattern's button, for example ` 3.05`.
+3. **[DELETE]** removes the last one.
+4. Press **[▶]** to play the chain from the start. It repeats until you stop it.
+
+A chain holds up to 64 patterns. Choosing a pattern the usual way ends it. It isn't saved when you turn the P-6 off.
+
+### Play one page
+
+Go to the page you want, hold **[KYBD]** and press **[▶]**. The display shows `PG 2`, and only those 16 steps repeat. Change page and the new one comes in when the current one ends. While it plays, **[KYBD] + [▶]** switches between the page and the whole pattern (`ALL`). **[▶]** alone always plays the whole pattern.
+
+### Choose the note of a step
+
+Turn on **[KYBD]**, play a note, turn **[KYBD]** off and press a step. The step gets that note. Each pad remembers its own, and so does GRANULAR. On a chopped pad it's the last chop you played. After power-on they all start at C4, as on stock. Hitting the pad itself doesn't change the note.
+
 ## Overdrive and EQ per pad
 
 **Stock:** neither exists per pad. **Expanded:** both are new items on the pad's MIXER screen, **[SHIFT] + [A]**.
@@ -164,7 +234,7 @@ Select a pad, press **[SHIFT] + [A]**, turn VALUE to `LFO` and press ENTER. In t
 1. Assign a sample to a pad and save it. In **Granular → Change sample**, choose that pad. Changing the source pad's audio also changes what GRANULAR plays.
 2. Select GRANULAR on the P-6 and open **[SHIFT] + [A]**. After the usual mixer controls you'll find `Ov.dr`, `Eq` and `LFO`. The app groups these under **EQ and drive** and **LFO**.
 3. Use the same LFO controls as on a pad. For a moving texture, choose Position, a slow triangle wave and a small Depth. Try Size or Density next. The 34 destinations include grain, pitch, filter, amp, pan, Lo-Fi and send controls. Enable the relevant section to hear its modulation.
-4. **Save on the P-6 with WRITE → Ptn.** The source selection, EQ, drive and LFO belong to the pattern. Saving the sample library alone won't keep these edits.
+4. **Save on the P-6 with WRITE → Ptn.** The source selection, EQ, drive and LFO belong to the pattern. Saving the sample library alone won't keep these edits. An empty pattern uses its own GRANULAR settings, as on stock.
 
 Drive and EQ process the combined grains. Delay and reverb receive the signal before this processing, so you can still hear the returns with all three EQ bands at minimum. Turn both sends down to check the dry channel in Mixer.
 
@@ -175,6 +245,17 @@ Roland's own USB modes still work and understand the pool. Imported samples go t
 ## Installation
 
 You need a computer, a USB **data** cable, and Chrome or Edge for the last step.
+
+### Upgrading from 1.0
+
+1. **Save any pattern or pad you've changed** (**WRITE** on the P-6). Unsaved changes are lost when you turn it off to update.
+2. Make a backup with the web app, and copy your patterns with the P-6's own backup.
+3. [Build the file](#2-build-the-file) from Roland's original update, not from the 1.0 file.
+4. [Install it](#3-install-it) on top of 1.0.
+
+Your saved samples, pads, chops and patterns stay as they were. **Don't set up the pool again: it would erase them.** If you go back to 1.0 later, the pad settings of each pattern are lost; the patterns themselves stay.
+
+### Installing for the first time
 
 > [!IMPORTANT]
 > **Setting up the pool deletes all samples on the P-6 and clears the 48 pads.** Make the full backup first.
@@ -205,7 +286,7 @@ The installer checks the SHA-256 of both files locally. A mismatch blocks the do
 | File | SHA-256 |
 |---|---|
 | Roland 1.02 | `061d4152ed527d1026592c8b2704c30bdc2a270fa992356e54b6b289b93a33d7` |
-| Expanded 1.0 | `95fbce8616f376a96c20a7c42ddab2a0c92783d5b4a823cf4971e97fdd6e9515` |
+| Expanded 1.1 | `1348d60598b7d1c5212ece1372febe45e511c324c4b941fefcc1af3478140b9d` |
 
 ### 3. Install it
 
@@ -213,8 +294,8 @@ The installer checks the SHA-256 of both files locally. A mismatch blocks the do
 2. Hold **[SHIFT]** and turn it on. A drive named P-6 appears.
 3. Copy only the newly generated file to it, named exactly `P6_UPD.BIN`. Check for a suffix such as `(1)` added by your browser.
 4. Eject the drive, press **[SHIFT]** and wait for `OK`. **Don't turn it off or unplug it before that.**
-5. Turn it off, then hold **[PATTERN]** while turning it on. Expanded 1.0 should display `E1.00`. If it still reads `1.02`, stop and check which file you copied.
-6. Turn it off and on normally. The first start takes a few seconds longer while your patterns are converted. Don't turn it off.
+5. Turn it off, then hold **[PATTERN]** while turning it on. Expanded 1.1 should display `E1.10`. If it still reads `1.02`, stop and check which file you copied.
+6. Turn it off and on normally. Coming from Roland's firmware, the first start takes a few seconds longer while your patterns are converted. Don't turn it off.
 
 ### 4. Set up the pool
 
@@ -236,6 +317,8 @@ The installer checks the SHA-256 of both files locally. A mismatch blocks the do
 
 | Message | Meaning |
 |---|---|
+| `CHn` | You are writing a pattern chain |
+| `PG 2`, `ALL` | Only that page plays, or the whole pattern |
 | `USb` | The web app is reading or saving. The P-6 is silent and ignores its keys until it's done |
 | `t 45` | Joining free space, with the percentage. Don't turn it off |
 | `StoP` | Stop the sequencer first |
@@ -248,7 +331,9 @@ The installer checks the SHA-256 of both files locally. A mismatch blocks the do
 
 ## Known limits
 
-- **This release has yet to be verified on a physical P-6.** Earlier builds were tested on one unit. The latest GRANULAR routing change needs a listening test. Start at low volume. Power loss and pool IMPORT and EXPORT have only been tested in simulation.
+- **Version 1.1 has been tested on one P-6**, over USB: samples, chops, overdrive, EQ, LFO, GRANULAR playback, the web app, pad settings per pattern, pattern changes and a full 29 s mono recording. It also passed 540 automated tests in the emulator. Start at low volume.
+- **Not checked on a P-6 yet, only in the emulator:** stereo recording with this version, chains, playing one page, choosing the note of a step, the backup drives with Expanded installed, power loss, and pool IMPORT and EXPORT.
+- The first step after a pattern change can be 6 to 10 ms late.
 - **Recovering a P-6 that won't start is untested.** If it happens, try holding [SHIFT] while turning it on and install Roland's original file.
 - With a lot of overdrive, pan has less effect than it should.
 - Moving the EQ away from 0 while a note plays can click.
@@ -264,7 +349,7 @@ You set up the pool and load samples with the web app in `app/`. It runs in Chro
 - **Pads, chops and GRANULAR:** edit settings on graphs and hear them at once.
 - **Mixer:** level, pan and sends for all 48 pads, plus delay and reverb.
 - **Meters:** levels measured by the P-6 itself, and how hard it is working.
-- **Backup:** samples, folders, pads and chops in a ZIP. It does **not** include patterns; use the P-6's own backup for those.
+- **Backup:** samples, folders, pads and chops in a ZIP. The pads go with the settings of the current pattern. It does **not** include patterns; use the P-6's own backup for those.
 
 ![The Pad screen of the web app](docs/pad.png)
 
@@ -279,17 +364,15 @@ You set up the pool and load samples with the web app in `app/`. It runs in Chro
 
 ### What gets saved
 
-- Sample and pad changes wait until you press **Save**. Pad settings are heard live, but are lost at power-off unless you save them. The sequencer must be stopped to save.
+- Sample and pad changes wait until you press **Save**. Pad settings are heard live, but are lost at power-off unless you save them. They are saved in the current pattern, except LazyChop, which belongs to the pad. The sequencer must be stopped to save.
 - GRANULAR settings belong to the pattern. Save them on the P-6 with **WRITE → Ptn**.
 - Motion recorded in a pattern overrides what you change from the app while it plays.
 - The connection menu also offers **Fetch all audio** for local previews and **Measure the speed** to diagnose slow transfers. Wait for transfers to finish before unplugging the P-6.
 - The app loads the Instrument Sans font from Google Fonts. Offline, it uses the system font.
 
-## Testing and reporting issues
+## Reporting problems
 
-Start with a short sample on two pads. Save, restart and check that each pad kept its own chops and modulation. For GRANULAR, turn down the sends, set all three EQ bands to minimum and listen for any remaining dry signal. Restore the EQ afterwards. Stop testing if the unit freezes or produces unexpected loud audio.
-
-When reporting a problem, include the displayed version, browser, operating system, exact steps, expected result and what happened. Keep firmware images, personal backups and unrelated audio out of reports.
+If the P-6 freezes or makes unexpected loud noise, turn it off and report it. Include the displayed version, browser, operating system, exact steps, expected result and what happened. Keep firmware images, personal backups and unrelated audio out of reports.
 
 ## What's in the download
 
